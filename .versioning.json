@@ -1,0 +1,5 @@
+{
+  "packages": [
+    { "name": "mail-relay", "path": ".", "tagPrefix": "v", "versionFiles": ["package.json"] }
+  ]
+}

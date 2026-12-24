@@ -10,7 +10,6 @@
 
 </div>
 
-
 ---
 
 <p align="center">🌐 <strong>También disponible en:</strong> <a href="README.md">Inglés</a></p>
@@ -277,10 +276,9 @@ Build, sincronizado del código y reinicio en un paso:
 make deploy
 ```
 
-`make deploy` ejecuta antes `make release`, que usa `commit-and-tag-version` para
-subir la versión según los commits desde la última etiqueta (`!` major, `feat`
-minor, `fix` patch), actualizar `CHANGELOG.md`, commitear `chore(release)` y
-etiquetar. Si no hay commits `feat`, `fix` ni `!`, no cambia nada.
+`make deploy` exige el árbol limpio. Cada commit es una versión y `package.json`
+lleva su número: el segundo sube cuando se añade o se retira algo, el tercero con
+cualquier otro cambio y el primero solo a mano.
 
 Instalación manual, si prefieres no usar el Makefile:
 

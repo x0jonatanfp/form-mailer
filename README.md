@@ -10,7 +10,6 @@
 
 </div>
 
-
 ---
 
 <p align="center">🌐 <strong>Also available in:</strong> <a href="README.es.md">Spanish</a></p>
@@ -276,10 +275,9 @@ Build, sync the code and restart in one step:
 make deploy
 ```
 
-`make deploy` runs `make release` first, which uses `commit-and-tag-version` to
-bump the version from the commits since the last tag (`!` major, `feat` minor,
-`fix` patch), update `CHANGELOG.md`, commit `chore(release)` and tag it. With no
-`feat`, `fix` or `!` commits it changes nothing.
+`make deploy` needs a clean tree. Every commit is a version and `package.json`
+carries its number: the second one goes up when something is added or removed,
+the third with any other change, and the first only by hand.
 
 Manual install, if you prefer not to use the Makefile:
 

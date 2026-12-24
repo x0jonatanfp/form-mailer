@@ -8,7 +8,7 @@ DEPLOY_HOME ?= $(shell getent passwd $(DEPLOY_USER) | cut -d: -f6)
 NODE_BIN ?= $(shell command -v node 2>/dev/null || echo /usr/bin/node)
 RENDERED_UNIT := /tmp/$(SERVICE).service.render
 
-.PHONY: install deploy restart status logs check-clean release
+.PHONY: install deploy restart status logs check-clean
 
 install:
 	sudo install -d -o $(DEPLOY_USER) -g $(DEPLOY_GROUP) -m 0750 $(DEST) $(DEST)/dist
@@ -23,7 +23,7 @@ install:
 	rm -f $(RENDERED_UNIT)
 	sudo systemctl daemon-reload
 
-deploy: release
+deploy: check-clean
 	pnpm build && \
 	  rsync -av --delete dist/ $(DEST)/dist/ && \
 	  cp package.json pnpm-lock.yaml $(DEST)/
@@ -41,11 +41,5 @@ status:
 logs:
 	journalctl -u $(SERVICE).service -n 50 -f
 
-CATV := npx -y commit-and-tag-version@13.3.0
-
 check-clean:
 	@test -z "$$(git status --porcelain)" || { echo "ERROR: hay cambios sin commitear; commitea antes de desplegar"; exit 1; }
-
-release: check-clean
-	$(CATV)
-	git push --follow-tags
