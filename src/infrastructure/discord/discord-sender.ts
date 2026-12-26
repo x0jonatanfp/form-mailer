@@ -70,7 +70,7 @@ export class DiscordSender implements Notifier {
 
   async sendServiceStatus(status: ServiceStatus): Promise<void> {
     await this.send(card(
-      '📊 mail-relay',
+      '📊 form-mailer',
       `${status.clientCount} clientes\n${status.todayCount} hoy\n${status.totalSent} en total`,
       BLUE,
     ))
@@ -97,7 +97,7 @@ export class DiscordSender implements Notifier {
     }
 
     const result = card(
-      `${allOk ? '🟢' : '🔴'} Self-test mail-relay`,
+      `${allOk ? '🟢' : '🔴'} Self-test form-mailer`,
       parts.join('\n'),
       allOk ? GREEN : RED,
     )

@@ -1,7 +1,7 @@
 import 'dotenv/config'
 import winston from 'winston'
 
-const logFile = process.env.LOG_FILE ?? '/var/log/mail-relay.log'
+const logFile = process.env.LOG_FILE ?? '/var/log/form-mailer.log'
 
 const format = winston.format.combine(
   winston.format.timestamp(),

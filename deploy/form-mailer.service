@@ -1,5 +1,5 @@
 [Unit]
-Description=Mail Relay — formularios de contacto multi-cliente
+Description=form-mailer — formularios de contacto multi-cliente
 After=network-online.target postgresql.service
 Wants=network-online.target
 StartLimitIntervalSec=180
@@ -11,9 +11,9 @@ User=@DEPLOY_USER@
 Group=@DEPLOY_GROUP@
 WorkingDirectory=@DEST@
 Environment=HOME=@DEPLOY_HOME@
-Environment=LOG_FILE=/var/log/mail-relay.log
+Environment=LOG_FILE=/var/log/form-mailer.log
 Environment=NODE_ENV=production
-ExecStart=@DEPLOY_HOME@/.secrets/bin/run srv:mail-relay -- @NODE_BIN@ dist/index.js
+ExecStart=@DEPLOY_HOME@/.secrets/bin/run srv:form-mailer -- @NODE_BIN@ dist/index.js
 Restart=always
 RestartSec=5
 UMask=0077

@@ -1,9 +1,9 @@
 import type { MailSender, SmtpVerifyResult } from '../../domain/ports/mail-sender.js'
 import type { FormData, FormResult } from '../../domain/entities/form-data.js'
 import type { ClientConfig } from '../../domain/entities/client-config.js'
-import { recordSent } from '../../infrastructure/persistence/relay-store.js'
+import { recordSent } from '../../infrastructure/persistence/sent-email-store.js'
 
-export class MailRelayService {
+export class FormMailerService {
   sentCount = 0
 
   constructor(

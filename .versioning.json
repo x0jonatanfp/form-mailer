@@ -1,5 +1,5 @@
 {
   "packages": [
-    { "name": "mail-relay", "path": ".", "tagPrefix": "v", "versionFiles": ["package.json"] }
+    { "name": "form-mailer", "path": ".", "tagPrefix": "v", "versionFiles": ["package.json"] }
   ]
 }

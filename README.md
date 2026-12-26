@@ -1,12 +1,12 @@
 <div align="center">
 
-# mail-relay
+# form-mailer
 
 [![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Node Version](https://img.shields.io/badge/node-%3E%3D18-blue)]()
 [![TypeScript](https://img.shields.io/badge/built_with-TypeScript-3178C6)]()
 
-**Multi-client SMTP relay for web contact forms. One service, unlimited projects.**
+**Multi-client SMTP delivery for web contact forms. One service, unlimited projects.**
 
 </div>
 
@@ -38,8 +38,8 @@
 ### Installation
 
 ```bash
-git clone https://github.com/x0jonatanfp/mail-relay.git
-cd mail-relay
+git clone https://github.com/x0jonatanfp/form-mailer.git
+cd form-mailer
 pnpm install
 ```
 
@@ -76,7 +76,7 @@ clients:
 Create the database and configure `.env`:
 
 ```bash
-createdb mailrelay
+createdb form_mailer
 ```
 
 Then set your environment variables:
@@ -91,7 +91,7 @@ Then set your environment variables:
 | `DISCORD_CONNECTOR_URL` | discord-connector base URL (default: `http://127.0.0.1:4006`) |
 | `DISCORD_CHANNEL` | Logical Discord channel for notifications (default: `general`) |
 | `DISCORD_ALERT_ROLE` | Role mentioned on form submissions and failures (default: `alerts`; empty disables the mention) |
-| `DATABASE_URL` | PostgreSQL connection string (`postgresql://user:pass@host:5432/mailrelay`) |
+| `DATABASE_URL` | PostgreSQL connection string (`postgresql://user:pass@host:5432/form_mailer`) |
 | `SELF_TEST_SECRET` | Secret required by `/api/selftest`; empty disables the endpoint |
 
 > **Note:** `clients.yaml` and `.env` are in `.gitignore` to prevent accidental commits of sensitive data.
@@ -159,18 +159,18 @@ Response:
 
 ### Integrating another application
 
-By default, the relay listens only on `127.0.0.1:4001`. This prevents direct connections to the port from another machine, but **does not** make routes private when a reverse proxy publishes them.
+By default, the service listens only on `127.0.0.1:4001`. This prevents direct connections to the port from another machine, but **does not** make routes private when a reverse proxy publishes them.
 
 Recommended convention for a new application:
 
 1. Add a client to `clients.yaml` with a stable `id`, domains, and SMTP/recipient settings. Do not copy credentials into the consuming application.
 2. Have the application's **backend** send `POST http://127.0.0.1:4001/api/send` with `Content-Type: application/json` and a body like the example above. The backend should set the allowed `client_id` (the recipient always comes from `clients.yaml`); do not trust these values when freely supplied by the browser.
-3. Validate and rate-limit requests at the application's public endpoint (authentication where appropriate, CSRF protection for cookie/session flows, and field validation). The backend should translate the relay result into its own API response.
-4. If the frontend is static and has no backend, expose a same-origin route (for example, `/api/send`) through Nginx to `127.0.0.1:4001`. That route is public even though the relay port only listens on loopback: protect it and restrict the clients, fields, and recipients it accepts.
+3. Validate and rate-limit requests at the application's public endpoint (authentication where appropriate, CSRF protection for cookie/session flows, and field validation). The backend should translate the service result into its own API response.
+4. If the frontend is static and has no backend, expose a same-origin route (for example, `/api/send`) through Nginx to `127.0.0.1:4001`. That route is public even though the service port only listens on loopback: protect it and restrict the clients, fields, and recipients it accepts.
 
 Do not call `127.0.0.1:4001` from the user's browser: `127.0.0.1` would refer to the user's device, not the server. Do not change `BIND` to `0.0.0.0` to integrate a website.
 
-The `http://localhost:4001` address in the `curl` example is for testing from the same server where the relay runs. For development, use a local proxy or configure the backend to reach the relay over loopback on the same host.
+The `http://localhost:4001` address in the `curl` example is for testing from the same server where the service runs. For development, use a local proxy or configure the backend to reach the service over loopback on the same host.
 
 ---
 
@@ -181,7 +181,7 @@ The `http://localhost:4001` address in the `curl` example is for testing from th
 - `telegram` sends through telegram-connector (`TELEGRAM_CONNECTOR_URL`, `http://localhost:4000` by default) to the `TELEGRAM_CHAT_ID` chat, as HTML.
 - `discord` sends through discord-connector (`DISCORD_CONNECTOR_URL`) to the logical channel `DISCORD_CHANNEL` (`general` by default), as Discord Markdown. Client names, errors and hosts are escaped so they cannot break the formatting.
 
-Both connectors listen on loopback only and are installed separately from this service. If the connector rejects the message or is down, mail-relay logs a warning and the email delivery is not affected.
+Both connectors listen on loopback only and are installed separately from this service. If the connector rejects the message or is down, form-mailer logs a warning and the email delivery is not affected.
 
 **Form received:**
 
@@ -206,7 +206,7 @@ Both connectors listen on loopback only and are installed separately from this s
 **Periodic status (every 2h):**
 
 ```
-📊 mail-relay · Status 14:30
+📊 form-mailer · Status 14:30
 ━━━━━━━━━━━━━━━━━━
 👥 Clientes:     3 activos
 📬 Envíos hoy:   8
@@ -233,7 +233,7 @@ smtp.myclient.com:587
 
 ## Deployment
 
-The service runs as a **system systemd unit**. `deploy/mail-relay.service` is a
+The service runs as a **system systemd unit**. `deploy/form-mailer.service` is a
 **template**: it is not copied verbatim, because its placeholders are filled in
 at install time.
 
@@ -243,7 +243,7 @@ make install
 
 `make install` renders the template, replacing `@DEPLOY_USER@`, `@DEPLOY_GROUP@`,
 `@DEPLOY_HOME@`, `@DEST@` and `@NODE_BIN@`, installs the result as
-`/etc/systemd/system/mail-relay.service` and reloads systemd. It does not enable
+`/etc/systemd/system/form-mailer.service` and reloads systemd. It does not enable
 or start the unit: `make deploy` does that once the production secrets exist.
 
 | Variable | Default |
@@ -257,14 +257,14 @@ or start the unit: `make deploy` does that once the production secrets exist.
 You can override them on the command line:
 
 ```bash
-make install DEST=/opt/mail-relay DEPLOY_USER=relay
+make install DEST=/opt/form-mailer DEPLOY_USER=mailer
 ```
 
 The template starts Node through a secrets launcher, which exports
 `DATABASE_URL` and loads the service `.env`. If you do not use a launcher, change
 `ExecStart` to call the Node binary directly and keep the `.env` in the working
-directory. The unit writes `/var/log/mail-relay.log` (rotated by logrotate) and
-keeps the journal (`journalctl -u mail-relay`).
+directory. The unit writes `/var/log/form-mailer.log` (rotated by logrotate) and
+keeps the journal (`journalctl -u form-mailer`).
 
 To see the values that will be used before installing anything, `make -n install`
 prints the commands with the substitutions resolved.
@@ -282,16 +282,16 @@ the third with any other change, and the first only by hand.
 Manual install, if you prefer not to use the Makefile:
 
 ```bash
-DEST=/opt/mail-relay  # the directory where the service lives
+DEST=/opt/form-mailer  # the directory where the service lives
 sed -e "s|@DEPLOY_USER@|$(id -un)|g" \
     -e "s|@DEPLOY_GROUP@|$(id -gn)|g" \
     -e "s|@DEPLOY_HOME@|$HOME|g" \
     -e "s|@DEST@|$DEST|g" \
     -e "s|@NODE_BIN@|$(command -v node)|g" \
-    deploy/mail-relay.service > /tmp/mail-relay.service
-sudo install -m 0644 /tmp/mail-relay.service /etc/systemd/system/mail-relay.service
+    deploy/form-mailer.service > /tmp/form-mailer.service
+sudo install -m 0644 /tmp/form-mailer.service /etc/systemd/system/form-mailer.service
 sudo systemctl daemon-reload
-sudo systemctl enable --now mail-relay.service
+sudo systemctl enable --now form-mailer.service
 ```
 
 ---
@@ -299,7 +299,7 @@ sudo systemctl enable --now mail-relay.service
 ## Project structure
 
 ```
-mail-relay/
+form-mailer/
 ├── src/
 │   ├── application/services/   # Business logic
 │   ├── config/                 # YAML, env, and DB config loaders
@@ -309,12 +309,12 @@ mail-relay/
 │   │   ├── smtp/               # Nodemailer adapter
 │   │   ├── telegram/           # Telegram notifications
 │   │   ├── discord/            # Discord notifications
-│   │   └── persistence/        # PostgreSQL relay-store
+│   │   └── persistence/        # PostgreSQL log of sent emails
 │   └── index.ts                # Entry point
 ├── templates/                  # HTML email templates
 ├── clients.example.yaml        # Client configuration template
 ├── .env.example                # Environment variables template
-├── deploy/mail-relay.service   # systemd unit template
+├── deploy/form-mailer.service  # systemd unit template
 ├── Makefile                    # install + build + deploy + restart
 └── LICENSE                     # MIT License
 ```

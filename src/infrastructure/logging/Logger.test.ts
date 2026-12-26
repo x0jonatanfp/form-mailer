@@ -3,8 +3,8 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const dir = mkdtempSync(join(tmpdir(), 'mail-relay-log-'))
-const logFile = join(dir, 'mail-relay.log')
+const dir = mkdtempSync(join(tmpdir(), 'form-mailer-log-'))
+const logFile = join(dir, 'form-mailer.log')
 process.env.LOG_FILE = logFile
 
 const { logger } = await import('./Logger.js')

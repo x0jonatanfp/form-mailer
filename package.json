@@ -1,18 +1,18 @@
 {
-  "name": "mail-relay",
-  "version": "0.17.0",
+  "name": "form-mailer",
+  "version": "0.18.0",
   "private": true,
   "type": "module",
-  "description": "SMTP relay para formularios de contacto - Reutilizable para multiples proyectos",
+  "description": "Envío por SMTP de formularios de contacto, reutilizable para varios proyectos",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "build": "tsc",
     "serve": "node dist/index.js",
     "test": "vitest run",
-    "restart": "sudo systemctl restart mail-relay.service",
-    "status": "sudo systemctl status mail-relay.service",
-    "logs": "journalctl -u mail-relay.service -n 50 -f",
+    "restart": "sudo systemctl restart form-mailer.service",
+    "status": "sudo systemctl status form-mailer.service",
+    "logs": "journalctl -u form-mailer.service -n 50 -f",
     "deploy": "make deploy"
   },
   "dependencies": {

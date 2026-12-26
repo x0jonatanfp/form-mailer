@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-process.env.LOG_FILE = join(mkdtempSync(join(tmpdir(), 'mail-relay-notifier-')), 'mail-relay.log')
+process.env.LOG_FILE = join(mkdtempSync(join(tmpdir(), 'form-mailer-notifier-')), 'form-mailer.log')
 
 afterEach(() => vi.unstubAllEnvs())
 

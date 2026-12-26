@@ -1,15 +1,15 @@
 import express, { type Express } from 'express'
-import type { MailRelayService } from '../../application/services/mail-relay.js'
+import type { FormMailerService } from '../../application/services/form-mailer.js'
 import type { FormData } from '../../domain/entities/form-data.js'
 import type { ClientConfig } from '../../domain/entities/client-config.js'
 import { env } from '../../config/env.js'
 import { findClient } from '../../config/clients.js'
-import { getServiceStatus, pingDatabase } from '../persistence/relay-store.js'
+import { getServiceStatus, pingDatabase } from '../persistence/sent-email-store.js'
 import type { Notifier, SelfTestClientResult } from '../../domain/ports/notifier.js'
 import { logger } from '../logging/Logger.js'
 
 export function createServer(
-  mailRelay: MailRelayService,
+  formMailer: FormMailerService,
   clients: Map<string, ClientConfig>,
   clientCount: number,
   notifier: Notifier,
@@ -22,7 +22,7 @@ export function createServer(
   app.get('/api/health', (_req, res) => {
     res.json({
       status: 'ok',
-      service: 'mail-relay',
+      service: 'form-mailer',
       clients: clientCount,
     })
   })
@@ -73,7 +73,7 @@ export function createServer(
         extra: Object.keys(extra).length > 0 ? extra : undefined,
       }
 
-      const result = await mailRelay.send(formData, client)
+      const result = await formMailer.send(formData, client)
 
       getServiceStatus(clientCount).then(async (status) => {
         if (result.success) {
@@ -131,7 +131,7 @@ export function createServer(
       for (const id of ids) {
         const client = clients.get(id)
         if (!client) continue
-        const check = await mailRelay.selfTestClient(client)
+        const check = await formMailer.selfTestClient(client)
         results.push({
           client: client.id,
           name: client.name,
@@ -170,7 +170,7 @@ export function createServer(
 export function startServer(app: ReturnType<typeof createServer>) {
   return new Promise<void>((resolve, reject) => {
     app.listen(env.PORT, env.BIND, () => {
-      logger.info(`[mail-relay] Servidor escuchando en ${env.BIND}:${env.PORT}`)
+      logger.info(`[form-mailer] Servidor escuchando en ${env.BIND}:${env.PORT}`)
       resolve()
     })
   })

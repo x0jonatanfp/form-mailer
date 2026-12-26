@@ -1,4 +1,4 @@
-NAME := mail-relay
+NAME := form-mailer
 DEST ?= /srv/services/$(NAME)
 SERVICE := $(NAME)
 SYSTEMD_UNIT := /etc/systemd/system/$(SERVICE).service

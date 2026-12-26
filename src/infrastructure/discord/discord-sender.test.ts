@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-process.env.LOG_FILE = join(mkdtempSync(join(tmpdir(), 'mail-relay-discord-')), 'mail-relay.log')
+process.env.LOG_FILE = join(mkdtempSync(join(tmpdir(), 'form-mailer-discord-')), 'form-mailer.log')
 
 const { DiscordSender } = await import('./discord-sender.js')
 const { logger } = await import('../logging/Logger.js')
@@ -95,7 +95,7 @@ describe('DiscordSender', () => {
       durationMs: 3,
     })
 
-    expect(sentCard()).toEqual({ title: '🔴 Self-test mail-relay', description: 'BD OK\nAcme KO · smtp.acme.test:465 (\\> denied refused)', color: 15548997 })
+    expect(sentCard()).toEqual({ title: '🔴 Self-test form-mailer', description: 'BD OK\nAcme KO · smtp.acme.test:465 (\\> denied refused)', color: 15548997 })
   })
 
   it('manda el aviso de error con host y puerto', async () => {
@@ -107,7 +107,7 @@ describe('DiscordSender', () => {
   it('manda el estado del servicio', async () => {
     await new DiscordSender().sendServiceStatus(status)
 
-    expect(sentCard()).toEqual({ title: '📊 mail-relay', description: '3 clientes\n8 hoy\n340 en total', color: 5793266 })
+    expect(sentCard()).toEqual({ title: '📊 form-mailer', description: '3 clientes\n8 hoy\n340 en total', color: 5793266 })
   })
 
   it('resume el self-test correcto', async () => {
@@ -117,7 +117,7 @@ describe('DiscordSender', () => {
       durationMs: 12,
     })
 
-    expect(sentCard()).toEqual({ title: '🟢 Self-test mail-relay', description: 'BD OK\nAcme OK', color: 5763719 })
+    expect(sentCard()).toEqual({ title: '🟢 Self-test form-mailer', description: 'BD OK\nAcme OK', color: 5763719 })
   })
 
   it('resume el self-test con fallos una línea por cliente', async () => {
@@ -128,13 +128,13 @@ describe('DiscordSender', () => {
       durationMs: 12,
     })
 
-    expect(sentCard()).toEqual({ title: '🔴 Self-test mail-relay', description: 'BD KO (timeout de conexión)\nAcme KO · smtp.acme.test:465 (getaddrinfo ENOTFOUND)', color: 15548997 })
+    expect(sentCard()).toEqual({ title: '🔴 Self-test form-mailer', description: 'BD KO (timeout de conexión)\nAcme KO · smtp.acme.test:465 (getaddrinfo ENOTFOUND)', color: 15548997 })
   })
 
   it('avisa cuando no hay clientes comprobados', async () => {
     await new DiscordSender().sendSelfTestResult({ dbOk: true, clients: [], durationMs: 1 })
 
-    expect(sentCard()).toEqual({ title: '🔴 Self-test mail-relay', description: 'BD OK\nningún cliente comprobado', color: 15548997 })
+    expect(sentCard()).toEqual({ title: '🔴 Self-test form-mailer', description: 'BD OK\nningún cliente comprobado', color: 15548997 })
   })
 
   it('usa DISCORD_CHANNEL y DISCORD_CONNECTOR_URL cuando están definidas', async () => {

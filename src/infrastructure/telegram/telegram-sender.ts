@@ -55,13 +55,13 @@ export class TelegramSender implements Notifier {
   }
 
   async sendServiceStatus(status: ServiceStatus): Promise<void> {
-    const text = `📊 <b>mail-relay</b> · ${status.clientCount} clientes · ${status.todayCount} hoy · ${status.totalSent} en total`
+    const text = `📊 <b>form-mailer</b> · ${status.clientCount} clientes · ${status.todayCount} hoy · ${status.totalSent} en total`
     await this.send(text)
   }
 
   async sendSelfTestResult(summary: SelfTestSummary): Promise<void> {
     const allOk = summary.dbOk && summary.clients.length > 0 && summary.clients.every((c) => c.ok)
-    const parts: string[] = [`${allOk ? '🟢' : '🔴'} <b>Self-test mail-relay</b>`]
+    const parts: string[] = [`${allOk ? '🟢' : '🔴'} <b>Self-test form-mailer</b>`]
 
     if (summary.dbOk) {
       parts.push('BD OK')
