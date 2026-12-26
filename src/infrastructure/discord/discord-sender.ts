@@ -2,7 +2,7 @@ import type { ServiceStatus } from '../../domain/entities/service-status.js'
 import type { Notifier, SelfTestSummary } from '../../domain/ports/notifier.js'
 import { logger } from '../logging/Logger.js'
 
-const DEFAULT_GATEWAY_URL = 'http://127.0.0.1:4006'
+const DEFAULT_CONNECTOR_URL = 'http://127.0.0.1:4006'
 const DEFAULT_CHANNEL = 'general'
 const DEFAULT_ALERT_ROLE = 'alerts'
 const RED = 15548997
@@ -15,19 +15,19 @@ type Message = {
 }
 
 export class DiscordSender implements Notifier {
-  private gatewayUrl: string
+  private connectorUrl: string
   private channel: string
   private alertRole: string
 
   constructor() {
-    this.gatewayUrl = process.env.DISCORD_GATEWAY_URL || DEFAULT_GATEWAY_URL
+    this.connectorUrl = process.env.DISCORD_CONNECTOR_URL || DEFAULT_CONNECTOR_URL
     this.channel = process.env.DISCORD_CHANNEL || DEFAULT_CHANNEL
     this.alertRole = process.env.DISCORD_ALERT_ROLE ?? DEFAULT_ALERT_ROLE
   }
 
   private async send(message: Message): Promise<void> {
     try {
-      const res = await fetch(`${this.gatewayUrl}/api/send`, {
+      const res = await fetch(`${this.connectorUrl}/api/send`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -38,10 +38,10 @@ export class DiscordSender implements Notifier {
 
       if (!res.ok) {
         const body = await res.text()
-        logger.warn('[discord] Gateway error', { status: res.status, body })
+        logger.warn('[discord] Connector error', { status: res.status, body })
       }
     } catch (err) {
-      logger.warn('[discord] Error de conexión con gateway', {
+      logger.warn('[discord] Error de conexión con el conector', {
         error: err instanceof Error ? err.message : String(err),
       })
     }

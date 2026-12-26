@@ -22,7 +22,7 @@ const status = {
 beforeEach(() => {
   fetchMock.mockClear()
   vi.stubGlobal('fetch', fetchMock)
-  vi.stubEnv('DISCORD_GATEWAY_URL', '')
+  vi.stubEnv('DISCORD_CONNECTOR_URL', '')
   vi.stubEnv('DISCORD_CHANNEL', '')
 })
 
@@ -40,7 +40,7 @@ function sentBodies(): Array<{ channel: string; embeds?: Array<{ title: string; 
 }
 
 describe('DiscordSender', () => {
-  it('manda el aviso de formulario al canal general de discord-gateway', async () => {
+  it('manda el aviso de formulario al canal general de discord-connector', async () => {
     await new DiscordSender().sendFormNotification('Acme', 8, 0)
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -137,9 +137,9 @@ describe('DiscordSender', () => {
     expect(sentCard()).toEqual({ title: '🔴 Self-test mail-relay', description: 'BD OK\nningún cliente comprobado', color: 15548997 })
   })
 
-  it('usa DISCORD_CHANNEL y DISCORD_GATEWAY_URL cuando están definidas', async () => {
+  it('usa DISCORD_CHANNEL y DISCORD_CONNECTOR_URL cuando están definidas', async () => {
     vi.stubEnv('DISCORD_CHANNEL', 'avisos')
-    vi.stubEnv('DISCORD_GATEWAY_URL', 'http://127.0.0.1:4999')
+    vi.stubEnv('DISCORD_CONNECTOR_URL', 'http://127.0.0.1:4999')
 
     await new DiscordSender().sendServiceStatus(status)
 
@@ -148,21 +148,21 @@ describe('DiscordSender', () => {
     expect(sentBodies()[0].channel).toBe('avisos')
   })
 
-  it('loguea un 502 del gateway sin lanzar', async () => {
+  it('loguea un 502 del conector sin lanzar', async () => {
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => logger)
     fetchMock.mockImplementationOnce(async () => new Response('rechazado', { status: 502 }))
 
     await expect(new DiscordSender().sendFormNotification('Acme', 1, 0)).resolves.toBeUndefined()
-    expect(warn).toHaveBeenCalledWith('[discord] Gateway error', { status: 502, body: 'rechazado' })
+    expect(warn).toHaveBeenCalledWith('[discord] Connector error', { status: 502, body: 'rechazado' })
   })
 
-  it('loguea un gateway caído sin lanzar', async () => {
+  it('loguea un conector caído sin lanzar', async () => {
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => logger)
     fetchMock.mockImplementationOnce(async () => {
       throw new TypeError('fetch failed')
     })
 
     await expect(new DiscordSender().sendServiceStatus(status)).resolves.toBeUndefined()
-    expect(warn).toHaveBeenCalledWith('[discord] Error de conexión con gateway', { error: 'fetch failed' })
+    expect(warn).toHaveBeenCalledWith('[discord] Error de conexión con el conector', { error: 'fetch failed' })
   })
 })

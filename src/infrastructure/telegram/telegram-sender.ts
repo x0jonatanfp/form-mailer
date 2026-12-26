@@ -2,7 +2,7 @@ import type { ServiceStatus } from '../../domain/entities/service-status.js'
 import type { Notifier, SelfTestSummary } from '../../domain/ports/notifier.js'
 import { logger } from '../logging/Logger.js'
 
-const GATEWAY_URL = process.env.TG_GATEWAY_URL || 'http://localhost:4000'
+const CONNECTOR_URL = process.env.TELEGRAM_CONNECTOR_URL || 'http://localhost:4000'
 
 export class TelegramSender implements Notifier {
   private chatId: string
@@ -12,7 +12,7 @@ export class TelegramSender implements Notifier {
   }
 
   private get url() {
-    return `${GATEWAY_URL}/api/send`
+    return `${CONNECTOR_URL}/api/send`
   }
 
   private async send(text: string): Promise<void> {
@@ -34,10 +34,10 @@ export class TelegramSender implements Notifier {
 
       if (!res.ok) {
         const body = await res.text()
-        logger.warn('[telegram] Gateway error', { status: res.status, body })
+        logger.warn('[telegram] Connector error', { status: res.status, body })
       }
     } catch (err) {
-      logger.warn('[telegram] Error de conexión con gateway', {
+      logger.warn('[telegram] Error de conexión con el conector', {
         error: err instanceof Error ? err.message : String(err),
       })
     }

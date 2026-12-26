@@ -88,7 +88,7 @@ Luego configura las variables de entorno:
 | `TELEGRAM_BOT_TOKEN` | Token de tu bot de Telegram |
 | `TELEGRAM_CHAT_ID` | ID del chat o grupo para las notificaciones de Telegram |
 | `NOTIFY_TRANSPORT` | Transporte de notificaciones: `telegram` (por defecto) o `discord` |
-| `DISCORD_GATEWAY_URL` | URL base de discord-gateway (por defecto: `http://127.0.0.1:4006`) |
+| `DISCORD_CONNECTOR_URL` | URL base de discord-connector (por defecto: `http://127.0.0.1:4006`) |
 | `DISCORD_CHANNEL` | Canal lógico de Discord para las notificaciones (por defecto: `general`) |
 | `DISCORD_ALERT_ROLE` | Rol que se menciona en formularios recibidos y fallos (por defecto: `alerts`; vacía, no menciona) |
 | `DATABASE_URL` | Cadena de conexión PostgreSQL (`postgresql://user:pass@host:5432/mailrelay`) |
@@ -176,12 +176,12 @@ La dirección `http://localhost:4001` de los ejemplos de `curl` sirve para proba
 
 ## Notificaciones
 
-`NOTIFY_TRANSPORT` elige el transporte: `telegram` (el valor por defecto) o `discord`. Los avisos son los mismos en ambos casos; solo cambian el gateway y el marcado. Cualquier otro valor cae a Telegram.
+`NOTIFY_TRANSPORT` elige el transporte: `telegram` (el valor por defecto) o `discord`. Los avisos son los mismos en ambos casos; solo cambian el conector y el marcado. Cualquier otro valor cae a Telegram.
 
-- `telegram` envía por tg-gateway (`TG_GATEWAY_URL`, `http://localhost:4000` por defecto) al chat `TELEGRAM_CHAT_ID`, en HTML.
-- `discord` envía por discord-gateway (`DISCORD_GATEWAY_URL`) al canal lógico `DISCORD_CHANNEL` (`general` por defecto), en Markdown de Discord. Los nombres de cliente, errores y hosts se escapan para que no rompan el formato.
+- `telegram` envía por telegram-connector (`TELEGRAM_CONNECTOR_URL`, `http://localhost:4000` por defecto) al chat `TELEGRAM_CHAT_ID`, en HTML.
+- `discord` envía por discord-connector (`DISCORD_CONNECTOR_URL`) al canal lógico `DISCORD_CHANNEL` (`general` por defecto), en Markdown de Discord. Los nombres de cliente, errores y hosts se escapan para que no rompan el formato.
 
-Los dos gateways escuchan solo en loopback y se instalan aparte de este servicio. Si el gateway rechaza el mensaje o está caído, mail-relay lo anota como aviso y el envío del correo no se ve afectado.
+Los dos conectores escuchan solo en loopback y se instalan aparte de este servicio. Si el conector rechaza el mensaje o está caído, mail-relay lo anota como aviso y el envío del correo no se ve afectado.
 
 **Formulario recibido:**
 
@@ -331,5 +331,5 @@ mail-relay/
 | Email | Nodemailer |
 | Base de datos | PostgreSQL |
 | Configuración | js-yaml + dotenv |
-| Notificaciones | Telegram Bot API o Discord (discord-gateway) |
+| Notificaciones | Telegram Bot API o Discord (discord-connector) |
 | Sistema de inicio | systemd |
