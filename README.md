@@ -147,6 +147,8 @@ curl -X POST http://localhost:4001/api/send \
 
 The message always goes to the client's `to` address in `clients.yaml`. A `to` field in the request is ignored, so a public form cannot be used to send mail to arbitrary recipients.
 
+The name, subject and message are escaped before they go into the HTML template: any tags typed into the form arrive as plain text.
+
 Response:
 
 ```json

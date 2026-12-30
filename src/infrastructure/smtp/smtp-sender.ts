@@ -8,6 +8,16 @@ import type { ClientConfig } from '../../domain/entities/client-config.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
+const HTML_ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => HTML_ENTITIES[char]!)
+}
+
+function fillTemplate(template: string, values: Record<string, string>): string {
+  return template.replace(/{{(\w+)}}/g, (placeholder, key: string) => (key in values ? escapeHtml(values[key]!) : placeholder))
+}
+
 export class SmtpSender implements MailSender {
   async send(data: FormData, client: ClientConfig): Promise<FormResult> {
     const transporter = nodemailer.createTransport({
@@ -27,7 +37,7 @@ export class SmtpSender implements MailSender {
       await transporter.sendMail({
         from: `${client.from.name} <${client.from.email}>`,
         to: client.to,
-        replyTo: `${data.from_name} <${data.from_email}>`,
+        replyTo: { name: data.from_name, address: data.from_email },
         subject: `Nuevo mensaje de ${data.from_name} - ${client.name}`,
         text,
         html,
@@ -87,19 +97,16 @@ export class SmtpSender implements MailSender {
       return this.buildHtmlFallback(client, data)
     }
 
-    let html = readFileSync(tplFile, 'utf-8')
-
-    html = html
-      .replace(/{{client_name}}/g, client.name)
-      .replace(/{{client_email}}/g, client.from.email)
-      .replace(/{{from_name}}/g, data.from_name)
-      .replace(/{{from_email}}/g, data.from_email)
-      .replace(/{{phone}}/g, data.phone || '—')
-      .replace(/{{subject}}/g, data.subject)
-      .replace(/{{message}}/g, data.message)
-      .replace(/{{site_url}}/g, client.domains[0] ? `https://${client.domains[0]}` : '')
-
-    return html
+    return fillTemplate(readFileSync(tplFile, 'utf-8'), {
+      client_name: client.name,
+      client_email: client.from.email,
+      from_name: data.from_name,
+      from_email: data.from_email,
+      phone: data.phone || '—',
+      subject: data.subject,
+      message: data.message,
+      site_url: client.domains[0] ? `https://${client.domains[0]}` : '',
+    })
   }
 
   private renderText(client: ClientConfig, data: FormData): string {
@@ -130,7 +137,7 @@ export class SmtpSender implements MailSender {
     const htmlRows = rows.map(
       (r) => `<tr>
         <td style="padding:10px 15px;border-bottom:1px solid #eee;color:#666;font-size:13px;text-transform:uppercase;letter-spacing:.5px;font-weight:600">${r.label}</td>
-        <td style="padding:10px 15px;border-bottom:1px solid #eee;color:#333;font-size:15px">${r.value}</td>
+        <td style="padding:10px 15px;border-bottom:1px solid #eee;color:#333;font-size:15px">${escapeHtml(r.value ?? '')}</td>
       </tr>`,
     ).join('')
 
@@ -150,7 +157,7 @@ export class SmtpSender implements MailSender {
           </h2>
           <table style="width:100%;border-collapse:collapse">${htmlRows}</table>
           <h3 style="color:#2c3e50;font-size:16px;margin:25px 0 10px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #e67e22;padding-bottom:10px">Mensaje</h3>
-          <div style="background:#f8f9fa;padding:20px;border:1px solid #ddd;font-size:14px;line-height:1.6;color:#495057;white-space:pre-wrap">${data.message || '—'}</div>
+          <div style="background:#f8f9fa;padding:20px;border:1px solid #ddd;font-size:14px;line-height:1.6;color:#495057;white-space:pre-wrap">${escapeHtml(data.message || '—')}</div>
         </div>
         <div style="background:#000;padding:20px;text-align:center;border-top:3px solid #e67e22">
           <p style="color:#999;font-size:12px;margin:0">${footerHtml}</p>

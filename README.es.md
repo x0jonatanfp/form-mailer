@@ -147,6 +147,8 @@ curl -X POST http://localhost:4001/api/send \
 
 El mensaje va siempre a la dirección `to` del cliente en `clients.yaml`. Un campo `to` en la petición se ignora, así que un formulario público no sirve para mandar correo a cualquier destinatario.
 
+El nombre, el asunto y el mensaje se escapan antes de entrar en la plantilla HTML: si alguien escribe etiquetas en el formulario, llegan como texto.
+
 Respuesta:
 
 ```json
