@@ -9,7 +9,7 @@ clients:
       port: 465
       secure: true
       user: tu@email.com
-      pass: "tu-contraseña"
+      pass_env: SMTP_PASS_MI_CLIENTE
     from:
       name: Mi Cliente
       email: no-reply@micliente.com

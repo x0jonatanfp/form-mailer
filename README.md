@@ -52,7 +52,7 @@ cp clients.example.yaml clients.yaml
 cp .env.example .env
 ```
 
-Edit `clients.yaml` with your SMTP credentials:
+Edit `clients.yaml` with your SMTP settings. The password goes in `.env`; `pass_env` holds the name of its variable:
 
 ```yaml
 clients:
@@ -65,7 +65,7 @@ clients:
       port: 587
       secure: false
       user: forms@myclient.com
-      pass: "your-password"
+      pass_env: SMTP_PASS_MY_CLIENT
     from:
       name: My Client
       email: no-reply@myclient.com
@@ -93,6 +93,7 @@ Then set your environment variables:
 | `DISCORD_ALERT_ROLE` | Role mentioned on form submissions and failures (default: `alerts`; empty disables the mention) |
 | `DATABASE_URL` | PostgreSQL connection string (`postgresql://user:pass@host:5432/form_mailer`) |
 | `SELF_TEST_SECRET` | Secret required by `/api/selftest`; empty disables the endpoint |
+| `SMTP_PASS_…` | SMTP password of each client, under the name set in its `pass_env`. The service does not start if one is missing |
 
 > **Note:** `clients.yaml` and `.env` are in `.gitignore` to prevent accidental commits of sensitive data.
 
