@@ -93,7 +93,7 @@ Luego configura las variables de entorno:
 | `DISCORD_ALERT_ROLE` | Rol que se menciona en formularios recibidos y fallos (por defecto: `alerts`; vacía, no menciona) |
 | `DATABASE_URL` | Cadena de conexión PostgreSQL (`postgresql://user:pass@host:5432/form_mailer`) |
 | `SELF_TEST_SECRET` | Secreto que exige `/api/selftest`; vacío desactiva el endpoint |
-| `SMTP_PASS_…` | Contraseña SMTP de cada cliente, con el nombre indicado en su `pass_env`. El servicio no arranca si falta alguna |
+| `SMTP_PASS_…` | Contraseña SMTP de cada cliente, con el nombre indicado en su `pass_env`. El servicio no arranca si falta alguna. Ponla entre comillas dobles si lleva `#`, espacios o comillas simples |
 
 > **Nota:** `clients.yaml` y `.env` están en `.gitignore` para evitar commits accidentales de datos sensibles.
 
